@@ -1,0 +1,612 @@
+{
+  "D1": {
+    "name": "Laplace noise generator",
+    "prediction": "mean 0, var 2b^2 (\u00b11%), E|x|=b (\u00b11%); KS p-values over 100 chunks ~U(0,1) (mean in [0.4,0.6], <=12% below 0.05); |corr|<0.01; b=0 gives exact zeros; b<0 rejected",
+    "measured": {
+      "b=0.1": {
+        "mean": -3.993268546764739e-05,
+        "var": 0.01999266818165779,
+        "var_theory": 0.020000000000000004,
+        "mean_abs": 0.0999855175614357,
+        "ks_D": 0.0023754416455212812,
+        "ks_p_200k": 0.20881665444867384,
+        "chunk_p_mean": 0.507942903819093,
+        "chunk_frac_p_below_0p05": 0.06,
+        "adj_pixel_corr": 0.004764748301909344
+      },
+      "b=0.5": {
+        "mean": -2.23828883463284e-05,
+        "var": 0.49993443489074707,
+        "var_theory": 0.5,
+        "mean_abs": 0.49996933341026306,
+        "ks_D": 0.0016808179413373425,
+        "ks_p_200k": 0.6239916266434078,
+        "chunk_p_mean": 0.47954349699443477,
+        "chunk_frac_p_below_0p05": 0.06,
+        "adj_pixel_corr": -0.002376615380174437
+      },
+      "b=2.0": {
+        "mean": -0.0003464754263404757,
+        "var": 7.996997356414795,
+        "var_theory": 8.0,
+        "mean_abs": 1.9996869564056396,
+        "ks_D": 0.0037401335333239194,
+        "ks_p_200k": 0.007407207275960836,
+        "chunk_p_mean": 0.4294666652848908,
+        "chunk_frac_p_below_0p05": 0.07,
+        "adj_pixel_corr": -0.000304692100873299
+      },
+      "b=0": {
+        "all_zero": true
+      },
+      "b=-1": "ValueError raised"
+    },
+    "passed": true
+  },
+  "D2": {
+    "name": "Continuity at b=0",
+    "prediction": "b=0 bit-identical to clean; deviation grows monotonically with b; at b=1e-6 it is <5% of the seed-to-seed difference",
+    "measured": {
+      "max_weight_dev": {
+        "0.0": 0.0,
+        "1e-06": 0.001319006085395813,
+        "0.0001": 0.004649333655834198,
+        "0.01": 0.043623186647892,
+        "0.1": 0.12713119387626648
+      },
+      "val_acc_dev": {
+        "0.0": 0.0,
+        "1e-06": 0.0,
+        "0.0001": 0.0,
+        "0.01": 0.0006289308176100628,
+        "0.1": 0.017610062893081757
+      },
+      "seed_to_seed_weight_diff": 0.13090571761131287
+    },
+    "passed": true
+  },
+  "D3": {
+    "name": "Noise only on local data; controlled sweep",
+    "prediction": "test set and split unchanged for any b; noise scales exactly linearly with b; mean|noise| \u2248 b",
+    "measured": {
+      "test_identical": true,
+      "split_identical": true,
+      "linear_scaling_err": 9.5367431640625e-07,
+      "empirical_mean_abs_noise_b1": 0.997094452381134
+    },
+    "passed": true
+  },
+  "D5": {
+    "name": "Clipping would bias the perturbation",
+    "prediction": "unclipped mean 0; clipped background mean = b/2(1-e^{-1/b})",
+    "measured": {
+      "b=0.1": {
+        "mean_unclipped": 7.26867448641084e-05,
+        "mean_clipped_bg": 0.05004987551804992,
+        "theory_clipped": 0.049997730003511875,
+        "frac_out_of_range_bg": 0.49982
+      },
+      "b=0.3": {
+        "mean_unclipped": -0.00011789273550925169,
+        "mean_clipped_bg": 0.14440250271044883,
+        "theory_clipped": 0.14464890099791214,
+        "frac_out_of_range_bg": 0.517459
+      },
+      "b=1.0": {
+        "mean_unclipped": -0.0022407843546877115,
+        "mean_clipped_bg": 0.31551170259262895,
+        "theory_clipped": 0.31606027941427883,
+        "frac_out_of_range_bg": 0.68401
+      }
+    },
+    "passed": true
+  },
+  "EDGE": {
+    "name": "Edge-case behaviour",
+    "prediction": "see validation/README.md for the expected value of each case",
+    "measured": {
+      "C=0.001 -> m": 1,
+      "C=1 -> m": 100,
+      "clients_per_round=500 -> m": 100,
+      "C=0": "ValueError",
+      "split n=0,1,2,5": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          4,
+          1
+        ]
+      ],
+      "n=7 < B=20 -> steps/epoch": 1,
+      "n=7, B=3 -> steps/epoch (last partial kept)": 3,
+      "empty client returns w unchanged": true,
+      "all selected empty -> keep global": true,
+      "zero-sample client gets zero weight": true,
+      "gpu_per_client=2": "ValueError",
+      "classes absent from some clients' train split": 1121,
+      "val classes unseen in that client's train": 416,
+      "min n_val": 24
+    },
+    "passed": true
+  },
+  "T1": {
+    "name": "FedAvg(C=1,E=1,B=inf) == centralized full-batch GD",
+    "prediction": "sample-weighted FedAvg matches GD to float precision (<1e-5); uniform weighting does not (>1e-4)",
+    "measured": {
+      "max|w_fedavg - w_GD| after 1 round(s)": 7.450580596923828e-09,
+      "max|w_uniform - w_GD| after 1 round(s)": 0.0007085110992193222,
+      "max|w_fedavg - w_GD| after 5 round(s)": 1.4901161193847656e-08,
+      "max|w_uniform - w_GD| after 5 round(s)": 0.0033831223845481873
+    },
+    "passed": true
+  },
+  "T2": {
+    "name": "No-learning identity (lr=0 or E=0)",
+    "prediction": "weights and metrics exactly constant",
+    "measured": {
+      "{'lr': 0.0}": {
+        "max_dw": 0.0,
+        "val_acc_range": 0.0
+      },
+      "{'E': 0}": {
+        "max_dw": 0.0,
+        "val_acc_range": 0.0
+      }
+    },
+    "passed": true
+  },
+  "T3": {
+    "name": "Test data never touches training",
+    "prediction": "weights bit-identical when the test set is replaced by NaN garbage",
+    "measured": {
+      "max_abs_diff": 0.0,
+      "val_acc_equal": true
+    },
+    "passed": true
+  },
+  "T4": {
+    "name": "Label-shuffle negative control",
+    "prediction": "val acc collapses to about the majority rate 0.058 (we require < 0.088)",
+    "measured": {
+      "final_val_acc": 0.041069182389937106,
+      "final_train_acc": 0.11065776556057334
+    },
+    "passed": true
+  },
+  "T5": {
+    "name": "Client drift: IID re-partition vs natural non-IID",
+    "prediction": "IID >= non-IID for both E, and the gap is larger at E=20 than at E=1",
+    "measured": {
+      "final_val": {
+        "non-IID E=1": 0.7657783018867924,
+        "non-IID E=20": 0.7893081761006289,
+        "IID E=1": 0.7836320754716981,
+        "IID E=20": 0.808254716981132
+      },
+      "gap_E1": 0.017853773584905697,
+      "gap_E20": 0.018946540880503182
+    },
+    "passed": true
+  },
+  "T6": {
+    "name": "First 10 rounds, step by step",
+    "prediction": "every client's local loss falls; global step shorter than the average client step (averaging cancels drift); val acc rises; hand-written loop == run_fedavg",
+    "measured": {
+      "hand_loop_vs_run_fedavg_maxdiff": 0.0,
+      "table": [
+        {
+          "round": 1,
+          "clients": [
+            1,
+            3,
+            7,
+            17,
+            25,
+            29,
+            47,
+            58,
+            77,
+            81
+          ],
+          "local_loss_first": 4.147057914733887,
+          "local_loss_last": 2.352872836589813,
+          "client_update_norm": 5.258319020271301,
+          "global_update_norm": 3.862670421600342,
+          "mean_cos_client_vs_global": 0.6702388465404511,
+          "train_loss": 3.2497759639456114,
+          "train_acc": 0.2947967798939721,
+          "val_loss": 3.253618808962264,
+          "val_acc": 0.28820754716981134
+        },
+        {
+          "round": 2,
+          "clients": [
+            0,
+            3,
+            25,
+            37,
+            54,
+            63,
+            75,
+            76,
+            83,
+            85
+          ],
+          "local_loss_first": 3.2821472883224487,
+          "local_loss_last": 1.7702810227870942,
+          "client_update_norm": 5.383425283432007,
+          "global_update_norm": 3.9425926208496094,
+          "mean_cos_client_vs_global": 0.6557458221912384,
+          "train_loss": 2.5071404205987387,
+          "train_acc": 0.4346357745925781,
+          "val_loss": 2.518698561566431,
+          "val_acc": 0.4257861635220126
+        },
+        {
+          "round": 3,
+          "clients": [
+            0,
+            2,
+            11,
+            37,
+            38,
+            43,
+            52,
+            64,
+            65,
+            96
+          ],
+          "local_loss_first": 2.468737709522247,
+          "local_loss_last": 1.0377962440252304,
+          "client_update_norm": 5.170910501480103,
+          "global_update_norm": 2.918644666671753,
+          "mean_cos_client_vs_global": 0.552857169508934,
+          "train_loss": 2.1277473945550267,
+          "train_acc": 0.4764971529550363,
+          "val_loss": 2.1438963308274372,
+          "val_acc": 0.4671383647798742
+        },
+        {
+          "round": 4,
+          "clients": [
+            13,
+            37,
+            57,
+            60,
+            62,
+            65,
+            67,
+            78,
+            85,
+            87
+          ],
+          "local_loss_first": 2.2372434258461,
+          "local_loss_last": 1.082103532552719,
+          "client_update_norm": 4.869392013549804,
+          "global_update_norm": 2.490534543991089,
+          "mean_cos_client_vs_global": 0.4894158348441124,
+          "train_loss": 1.9398438123174577,
+          "train_acc": 0.5242489691733753,
+          "val_loss": 1.960432174970519,
+          "val_acc": 0.5242138364779875
+        },
+        {
+          "round": 5,
+          "clients": [
+            6,
+            24,
+            31,
+            33,
+            49,
+            54,
+            59,
+            63,
+            71,
+            85
+          ],
+          "local_loss_first": 2.035856556892395,
+          "local_loss_last": 0.6875355459749699,
+          "client_update_norm": 4.57635726928711,
+          "global_update_norm": 2.1308095455169678,
+          "mean_cos_client_vs_global": 0.45145798325538633,
+          "train_loss": 1.7781797482834896,
+          "train_acc": 0.5527194188101315,
+          "val_loss": 1.8020025673152515,
+          "val_acc": 0.5528301886792453
+        },
+        {
+          "round": 6,
+          "clients": [
+            4,
+            7,
+            23,
+            31,
+            35,
+            38,
+            56,
+            76,
+            79,
+            99
+          ],
+          "local_loss_first": 1.5705959141254424,
+          "local_loss_last": 0.6385195337235927,
+          "client_update_norm": 4.55454387664795,
+          "global_update_norm": 1.9524309635162354,
+          "mean_cos_client_vs_global": 0.4187996834516525,
+          "train_loss": 1.7346543643696004,
+          "train_acc": 0.5517769487531906,
+          "val_loss": 1.7589163534296384,
+          "val_acc": 0.5562893081761007
+        },
+        {
+          "round": 7,
+          "clients": [
+            4,
+            19,
+            21,
+            39,
+            55,
+            65,
+            72,
+            73,
+            81,
+            98
+          ],
+          "local_loss_first": 1.6570105612277986,
+          "local_loss_last": 0.5507577773183584,
+          "client_update_norm": 4.325699281692505,
+          "global_update_norm": 1.809854507446289,
+          "mean_cos_client_vs_global": 0.41029359102249147,
+          "train_loss": 1.6339765901114274,
+          "train_acc": 0.58602002748871,
+          "val_loss": 1.6585665720813678,
+          "val_acc": 0.5836477987421383
+        },
+        {
+          "round": 8,
+          "clients": [
+            4,
+            10,
+            18,
+            34,
+            49,
+            61,
+            62,
+            69,
+            76,
+            87
+          ],
+          "local_loss_first": 1.5339864373207093,
+          "local_loss_last": 0.5637612842023373,
+          "client_update_norm": 4.177036833763123,
+          "global_update_norm": 1.7063966989517212,
+          "mean_cos_client_vs_global": 0.40218344032764436,
+          "train_loss": 1.5806661717062636,
+          "train_acc": 0.5903396819163558,
+          "val_loss": 1.610328683913129,
+          "val_acc": 0.5935534591194969
+        },
+        {
+          "round": 9,
+          "clients": [
+            1,
+            32,
+            45,
+            57,
+            75,
+            82,
+            86,
+            91,
+            93,
+            94
+          ],
+          "local_loss_first": 1.7514305531978607,
+          "local_loss_last": 0.3780499964952469,
+          "client_update_norm": 4.269818925857544,
+          "global_update_norm": 1.8195695877075195,
+          "mean_cos_client_vs_global": 0.4196091890335083,
+          "train_loss": 1.5454539462482206,
+          "train_acc": 0.6018849401138818,
+          "val_loss": 1.5845399100825472,
+          "val_acc": 0.60062893081761
+        },
+        {
+          "round": 10,
+          "clients": [
+            11,
+            12,
+            17,
+            66,
+            68,
+            72,
+            86,
+            88,
+            92,
+            97
+          ],
+          "local_loss_first": 1.9078712105751037,
+          "local_loss_last": 0.4160915532615036,
+          "client_update_norm": 4.292181491851807,
+          "global_update_norm": 1.719823956489563,
+          "mean_cos_client_vs_global": 0.392204649746418,
+          "train_loss": 1.4560911911493104,
+          "train_acc": 0.6148046338111133,
+          "val_loss": 1.4879242519162736,
+          "val_acc": 0.6136792452830189
+        }
+      ]
+    },
+    "passed": true
+  },
+  "T7": {
+    "name": "Capacity & bounds (single client / centralised)",
+    "prediction": "single client: train>0.97 but much worse on other writers; FedAvg within 8 pts below centralised best",
+    "measured": {
+      "single_client": {
+        "train_acc": 1.0,
+        "own_val_acc": 0.5357142857142857,
+        "global_val_acc": 0.3009433962264151
+      },
+      "centralised_best_val": 0.8185534591194968,
+      "fedavg_final_val": 0.8011477987421384
+    },
+    "passed": true
+  },
+  "T8": {
+    "name": "Learning-rate stability sweep (60 rounds)",
+    "prediction": "inverted U: lr=0.001 barely learns, lr=8 diverges, best lr in [0.1,0.5]",
+    "measured": {
+      "val_acc": {
+        "0.001": 0.0889937106918239,
+        "0.01": 0.46540880503144655,
+        "0.1": 0.6926100628930818,
+        "0.5": 0.7654088050314466,
+        "2.0": 0.2756289308176101,
+        "8.0": 0.05817610062893082
+      },
+      "val_loss": {
+        "0.001": 3.90188464278695,
+        "0.01": 2.2949171150255503,
+        "0.1": 1.157633693863011,
+        "0.5": 0.9377597257026337,
+        "2.0": 2.8424758623231132,
+        "8.0": 3.7536071393474844
+      }
+    },
+    "passed": true
+  },
+  "T9": {
+    "name": "Participation noise vs C",
+    "prediction": "std of round-to-round val-acc change decreases with m, ~1/sqrt(m): {'m=2': 0.012437108366264467, 'm=5': 0.007865917988746276, 'm=10': 0.00556204395009974}",
+    "measured": {
+      "C=0.02 (m=2)": 0.012437108366264467,
+      "C=0.05 (m=5)": 0.005626074013709739,
+      "C=0.1 (m=10)": 0.0035963656371184646
+    },
+    "passed": true
+  },
+  "T10": {
+    "name": "Reproducibility",
+    "prediction": "same seed -> identical weights; different seed -> different weights",
+    "measured": {
+      "same_seed_diff": 0.0,
+      "other_seed_diff": 0.1425292044878006
+    },
+    "passed": true
+  },
+  "D4": {
+    "name": "Noise as a regulariser; extreme noise destroys signal",
+    "prediction": "||W1|| decreases monotonically in b (fixed lr); test acc(b=50, stable lr) within 3 pts of majority 0.061",
+    "measured": {
+      "w1_norm": {
+        "0.0": 30.035215377807617,
+        "0.05": 30.314573287963867,
+        "0.1": 29.180139541625977,
+        "0.2": 28.132431030273438,
+        "0.3": 29.031482696533203
+      },
+      "test_acc": {
+        "0.0": 0.7870753935376967,
+        "0.05": 0.7782380557856946,
+        "0.1": 0.7492405412869373,
+        "0.2": 0.7061585197459266,
+        "0.3": 0.6553438276719138
+      },
+      "test_acc_b50": 0.009389671361502348,
+      "lr_b50": 1.591367113768516e-06
+    },
+    "passed": false
+  },
+  "D6": {
+    "name": "Noise-induced divergence & the lr stability rule",
+    "prediction": "fixed lr diverges for the largest b; rescaled lr diverges for none",
+    "measured": {
+      "clean_E_sq_norm": 20.793973922729492,
+      "table": {
+        "b=0.0": {
+          "E_sq_norm": 20.793973922729492,
+          "fixed_lr": 0.3,
+          "fixed_max_loss": 4.1402982168386755,
+          "fixed_dropped": 0,
+          "scaled_lr": 0.3,
+          "scaled_max_loss": 4.1402982168386755,
+          "scaled_final_val": 0.7251572327044025
+        },
+        "b=0.5": {
+          "E_sq_norm": 412.7939739227295,
+          "fixed_lr": 0.3,
+          "fixed_max_loss": 4.161304760746981,
+          "fixed_dropped": 0,
+          "scaled_lr": 0.01511212026071526,
+          "scaled_max_loss": 4.161304760746981,
+          "scaled_final_val": 0.2400943396226415
+        },
+        "b=1.0": {
+          "E_sq_norm": 1588.7939739227295,
+          "fixed_lr": 0.3,
+          "fixed_max_loss": 43.049633841792655,
+          "fixed_dropped": 0,
+          "scaled_lr": 0.003926369484783959,
+          "scaled_max_loss": 4.209721178271647,
+          "scaled_final_val": 0.07169811320754717
+        },
+        "b=1.5": {
+          "E_sq_norm": 3548.7939739227295,
+          "fixed_lr": 0.3,
+          "fixed_max_loss": Infinity,
+          "fixed_dropped": 1,
+          "scaled_lr": 0.0017578344143555165,
+          "scaled_max_loss": 4.284484937582834,
+          "scaled_final_val": 0.04984276729559749
+        },
+        "b=3.0": {
+          "E_sq_norm": 14132.79397392273,
+          "fixed_lr": 0.3,
+          "fixed_max_loss": Infinity,
+          "fixed_dropped": 37,
+          "scaled_lr": 0.00044139836668738767,
+          "scaled_max_loss": 4.662081571826526,
+          "scaled_final_val": 0.04040880503144654
+        }
+      },
+      "diverged_fixed": [
+        1.0,
+        1.5,
+        3.0
+      ],
+      "diverged_scaled": []
+    },
+    "passed": true
+  },
+  "R1": {
+    "name": "Ray == serial, data isolation, actor lifecycle, concurrency",
+    "prediction": "diff=0; 24 actors (4x6) each holding only its client's data; all 4 CPUs free again after every round (actors released); concurrency>1.5",
+    "measured": {
+      "max_abs_diff": 0.0,
+      "digest_checks": 24,
+      "all_digests_match_own_client": true,
+      "actors_created": 24,
+      "distinct_actor_processes": 24,
+      "free_cpus_after_each_round": [
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0
+      ],
+      "mean_concurrency": 3.9595934980442107
+    },
+    "passed": true
+  }
+}

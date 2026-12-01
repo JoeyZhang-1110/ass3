@@ -1,0 +1,7 @@
+data/
+Assignment3-data.zip
+__pycache__/
+*.pyc
+results/logs/
+report/report.html
+mlds_assignment3.pdf

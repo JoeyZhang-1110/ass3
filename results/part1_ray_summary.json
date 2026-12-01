@@ -1,0 +1,35 @@
+{
+  "config": {
+    "rounds": 100,
+    "C": 0.1,
+    "clients_per_round": 4,
+    "E": 5,
+    "B": 20,
+    "lr": 0.3,
+    "seed": 0,
+    "init_seed": 0,
+    "weighting": "samples",
+    "eval_every": 1
+  },
+  "cluster_resources": {
+    "object_store_memory": 804286464.0,
+    "memory": 1876668416.0,
+    "CPU": 4.0
+  },
+  "test": {
+    "test_loss": 0.9973374445508837,
+    "test_acc": 0.7539353769676885
+  },
+  "final_train": 0.7861456901629688,
+  "final_val": 0.7506132075471699,
+  "wall_ray_s": 546.9403967857361,
+  "wall_serial_s": 14.828320503234863,
+  "max_abs_weight_diff_ray_vs_serial": 0.0,
+  "mean_training_concurrency": 3.9684531516435935,
+  "median_round_s": 3.973896861076355,
+  "isolation_checks": 400,
+  "isolation_all_ok": true,
+  "distinct_worker_pids": 374,
+  "actors_alive_at_end": null,
+  "actors_total_created": 0
+}
